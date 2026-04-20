@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard – DelayShield AI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        /* =========================================
+           Dashboard Layout & Styles
+           ========================================= */
+        :root {
+            --bg-dark: #0b0f19;
+            --bg-panel: #111827;
+            --bg-card: #1a2035;
+            --bg-card-hover: #1f2846;
+            --border: rgba(255,255,255,0.07);
+            --border-hover: rgba(255,255,255,0.14);
+            --accent: #6366f1;
+            --accent-glow: rgba(99,102,241,0.25);
+            --green: #22c55e;
+            --green-bg: rgba(34,197,94,0.1);
+            --green-border: rgba(34,197,94,0.3);
+            --yellow: #f59e0b;
+            --yellow-bg: rgba(245,158,11,0.1);
+            --red: #ef4444;
+            --red-bg: rgba(239,68,68,0.1);
+            --red-border: rgba(239,68,68,0.3);
+            --text: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --radius: 12px;
+            --radius-sm: 8px;
+        }
+
+        *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+        html, body {
+            height: 100%;
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: var(--bg-dark);
+            color: var(--text);
+            overflow: hidden;
+        }
+
+        .hidden { display: none !important; }
+
+        /* Dashboard grid */
+        .dashboard-layout {
+            display: flex;
+            height: 100vh;
+        }
+
+        /* ===== Sidebar Navigation ===== */
+        .nav-sidebar {
+            width: 240px;
+            min-width: 240px;
+            background: var(--bg-panel);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            z-index: 100;
+        }
+
+        .nav-logo {
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .nav-logo-icon {
+            width: 36px; height: 36px;
+            background: linear-gradient(135deg, var(--accent), #8b5cf6);
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1rem; color: white;
+            box-shadow: 0 2px 12px var(--accent-glow);
+        }
+
+        .nav-logo-text {
+            font-size: 0.95rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+        }
+
+        .nav-logo-text small {
+            display: block;
+            font-size: 0.6rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            letter-spacing: 0.04em;
+        }
+
+        .nav-links {
+            flex: 1;
+            padding: 16px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .nav-section-label {
+            font-size: 0.6rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            padding: 12px 12px 6px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            border-radius: var(--radius-sm);
+            color: var(--text-secondary);
+            font-size: 0.82rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1px solid transparent;
+        }
+
+        .nav-link:hover {
+            background: rgba(255,255,255,0.04);
+            color: var(--text);
+        }
+
+        .nav-link.active {
+            background: var(--accent-glow);
+            border-color: rgba(99,102,241,0.3);
+            color: white;
+            font-weight: 600;
+        }
+
+        .nav-link i {
+            width: 20px;
+            text-align: center;
+            font-size: 0.85rem;
+        }
+
+        /* User card at bottom */
+        .nav-user {
+            padding: 16px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-avatar {
+            width: 36px; height: 36px;
+            background: linear-gradient(135deg, var(--accent), #8b5cf6);
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.72rem; font-weight: 800; color: white;
+            flex-shrink: 0;
+        }
+
+        .nav-user-info {
+            flex: 1; min-width: 0;
+        }
+
+        .nav-user-name {
+            font-size: 0.8rem;
+            font-weight: 700;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .nav-user-email {
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* ===== Main Content ===== */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* Top bar */
+        .dash-topbar {
+            height: 56px;
+            background: var(--bg-panel);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            flex-shrink: 0;
+        }
+
+        .topbar-title {
+            font-size: 1rem;
+            font-weight: 700;
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .topbar-clock {
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .topbar-status {
+            display: flex; align-items: center; gap: 6px;
+            padding: 4px 10px;
+            background: var(--green-bg);
+            border: 1px solid var(--green-border);
+            border-radius: 100px;
+            font-size: 0.68rem; font-weight: 600;
+            color: var(--green);
+        }
+
+        .topbar-status .dot {
+            width: 6px; height: 6px;
+            background: var(--green);
+            border-radius: 50%;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%,100% { opacity:1; transform:scale(1); }
+            50% { opacity:0.5; transform:scale(1.4); }
+        }
+
+        /* Page content area */
+        .page-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px;
+        }
+
+        /* ===== Home Page ===== */
+        .welcome-hero {
+            background: linear-gradient(135deg, rgba(99,102,241,0.08), rgba(139,92,246,0.04));
+            border: 1px solid rgba(99,102,241,0.15);
+            border-radius: var(--radius);
+            padding: 32px;
+            margin-bottom: 24px;
+        }
+
+        .welcome-hero h2 {
+            font-size: 1.5rem;
+            font-weight: 800;
+            margin-bottom: 6px;
+            letter-spacing: -0.02em;
+        }
+
+        .welcome-hero p {
+            color: var(--text-secondary);
+            font-size: 0.88rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 20px;
+            transition: all 0.2s;
+        }
+
+        .stat-card:hover {
+            border-color: var(--border-hover);
+            transform: translateY(-2px);
+        }
+
+        .stat-card-icon {
+            width: 40px; height: 40px;
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.95rem;
+            margin-bottom: 14px;
+        }
+
+        .stat-card-icon.purple {
+            background: var(--accent-glow);
+            color: var(--accent);
+        }
+
+        .stat-card-icon.green {
+            background: var(--green-bg);
+            color: var(--green);
+        }
+
+        .stat-card-icon.yellow {
+            background: var(--yellow-bg);
+            color: var(--yellow);
+        }
+
+        .stat-card-icon.red {
+            background: var(--red-bg);
+            color: var(--red);
+        }
+
+        .stat-card-value {
+            font-size: 1.6rem;
+            font-weight: 800;
+            margin-bottom: 4px;
+        }
+
+        .stat-card-label {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 14px;
+        }
+
+        .quick-action {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .quick-action:hover {
+            border-color: var(--accent);
+            background: var(--bg-card-hover);
+        }
+
+        .quick-action i {
+            font-size: 1.3rem;
+            color: var(--accent);
+        }
+
+        .quick-action-text h4 {
+            font-size: 0.88rem;
+            font-weight: 700;
+            margin-bottom: 2px;
+        }
+
+        .quick-action-text p {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+        }
+
+        /* ===== Route Analyzer (Map page) ===== */
+        .map-page { height: 100%; display: flex; flex-direction: column; }
+        .map-controls {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .map-info-pill {
+            display: flex; align-items: center; gap: 6px;
+            padding: 8px 14px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 100px;
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+        }
+
+        .map-info-pill .dot {
+            width: 8px; height: 8px;
+            border-radius: 50%;
+        }
+
+        .btn-map-action {
+            padding: 8px 16px;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            color: var(--text-secondary);
+            font-size: 0.78rem;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            display: flex; align-items: center; gap: 6px;
+            transition: all 0.2s;
+        }
+
+        .btn-map-action:hover {
+            background: var(--red-bg);
+            border-color: var(--red-border);
+            color: var(--red);
+        }
+
+        .map-container {
+            flex: 1;
+            border-radius: var(--radius);
+            overflow: hidden;
+            border: 1px solid var(--border);
+            min-height: 400px;
+        }
+
+        #routeMap { width: 100%; height: 100%; }
+
+        /* Map hint */
+        .map-hint-bar {
+            padding: 10px 18px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .map-hint-bar i { color: var(--accent); }
+
+        /* Route results below map */
+        .route-results {
+            display: flex;
+            gap: 12px;
+            margin-top: 16px;
+            flex-wrap: wrap;
+        }
+
+        .route-result-card {
+            flex: 1;
+            min-width: 200px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 14px;
+            transition: all 0.2s;
+        }
+
+        .route-result-card:hover {
+            border-color: var(--border-hover);
+        }
+
+        .route-result-card.best { border-color: var(--green-border); }
+        .route-result-card.moderate { border-color: rgba(245,158,11,0.3); }
+        .route-result-card.worst { border-color: var(--red-border); }
+
+        .rrc-name {
+            font-weight: 700;
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .rrc-name .dot {
+            width: 8px; height: 8px;
+            border-radius: 50%;
+        }
+
+        .route-result-card.best .dot { background: var(--green); }
+        .route-result-card.moderate .dot { background: var(--yellow); }
+        .route-result-card.worst .dot { background: var(--red); }
+
+        .rrc-stats {
+            display: flex;
+            gap: 12px;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .rrc-stats span {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .rrc-reason {
+            margin-top: 8px;
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            padding: 6px 8px;
+            background: rgba(255,255,255,0.02);
+            border-radius: 4px;
+        }
+
+        /* ===== Profile Page ===== */
+        .profile-page { max-width: 580px; }
+
+        .profile-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 28px;
+            margin-bottom: 20px;
+        }
+
+        .profile-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .profile-avatar {
+            width: 64px; height: 64px;
+            background: linear-gradient(135deg, var(--accent), #8b5cf6);
+            border-radius: 16px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.3rem; font-weight: 800; color: white;
+        }
+
+        .profile-meta h3 {
+            font-size: 1.2rem;
+            font-weight: 800;
+        }
+
+        .profile-meta p {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+
+        .profile-form .form-group {
+            margin-bottom: 16px;
+        }
+
+        .profile-form label {
+            display: block;
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            margin-bottom: 6px;
+        }
+
+        .profile-form input {
+            width: 100%;
+            padding: 11px 14px;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            color: var(--text);
+            font-size: 0.88rem;
+            font-family: inherit;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        .profile-form input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+
+        .profile-form input:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-save {
+            padding: 11px 24px;
+            background: linear-gradient(135deg, var(--accent), #7c3aed);
+            border: none;
+            border-radius: var(--radius-sm);
+            color: white;
+            font-size: 0.82rem;
+            font-weight: 700;
+            font-family: inherit;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+            box-shadow: 0 2px 12px var(--accent-glow);
+        }
+
+        .btn-save:hover {
+            transform: translateY(-1px);
+        }
+
+        .profile-toast {
+            display: none;
+            padding: 10px 14px;
+            background: var(--green-bg);
+            border: 1px solid var(--green-border);
+            border-radius: var(--radius-sm);
+            color: var(--green);
+            font-size: 0.8rem;
+            font-weight: 500;
+            margin-top: 12px;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .profile-toast.show {
+            display: flex;
+        }
+
+        /* ===== Logout Modal ===== */
+        .modal-overlay {
+            position: fixed; inset: 0;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(6px);
+            display: flex; align-items: center; justify-content: center;
+            z-index: 5000;
+        }
+
+        .modal-overlay.hidden { display: none; }
+
+        .modal-card {
+            background: var(--bg-panel);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 28px;
+            max-width: 380px;
+            width: 90%;
+            text-align: center;
+        }
+
+        .modal-card h3 {
+            font-size: 1.1rem;
+            margin-bottom: 8px;
+        }
+
+        .modal-card p {
+            color: var(--text-secondary);
+            font-size: 0.82rem;
+            margin-bottom: 20px;
+        }
+
+        .modal-btns {
+            display: flex;
+            gap: 10px;
+        }
+
+        .modal-btns button {
+            flex: 1;
+            padding: 10px;
+            border-radius: var(--radius-sm);
+            font-size: 0.82rem;
+            font-weight: 700;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-cancel {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+        }
+
+        .btn-cancel:hover {
+            background: rgba(255,255,255,0.08);
+            color: var(--text);
+        }
+
+        .btn-danger {
+            background: var(--red);
+            border: none;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+
+        /* Leaflet overrides */
+        .leaflet-container { background: #1a1a2e !important; font-family: 'Inter',sans-serif !important; }
+        .leaflet-control-zoom a { background: rgba(17,24,39,0.9)!important; color:var(--text)!important; border-color:rgba(255,255,255,0.1)!important; }
+        .leaflet-control-zoom a:hover { background: rgba(99,102,241,0.5)!important; }
+        .leaflet-control-attribution { background:rgba(17,24,39,0.7)!important; color:var(--text-muted)!important; font-size:0.55rem!important; }
+        .leaflet-control-attribution a { color:var(--accent)!important; }
+
+        .leaflet-popup-content-wrapper { background:rgba(17,24,39,0.95)!important; border:1px solid rgba(255,255,255,0.1)!important; border-radius:12px!important; box-shadow:0 8px 32px rgba(0,0,0,0.5)!important; color:var(--text)!important; backdrop-filter:blur(14px); }
+        .leaflet-popup-tip { background:rgba(17,24,39,0.95)!important; }
+        .leaflet-popup-content { margin:14px 16px!important; font-size:0.82rem!important; line-height:1.5!important; }
+
+        .marker-pin { display:flex; align-items:center; justify-content:center; border-radius:50% 50% 50% 0; transform:rotate(-45deg); border:3px solid white; box-shadow:0 3px 14px rgba(0,0,0,0.4); }
+        .marker-pin i { transform:rotate(45deg); font-size:12px; color:white; }
+        .marker-pin.source { width:40px; height:40px; background:var(--green); }
+        .marker-pin.dest { width:40px; height:40px; background:var(--red); }
+
+        /* Mobile Hamburger */
+        .hamburger {
+            display: none;
+            background: none; border: none;
+            color: var(--text);
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 4px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .nav-sidebar {
+                position: fixed;
+                left: -260px;
+                top: 0; bottom: 0;
+                z-index: 500;
+                transition: left 0.3s;
+                box-shadow: 4px 0 20px rgba(0,0,0,0.5);
+            }
+
+            .nav-sidebar.open { left: 0; }
+
+            .hamburger { display: block; }
+
+            .page-content { padding: 16px; }
+
+            .stats-grid { grid-template-columns: 1fr 1fr; }
+
+            .route-results { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Dashboard Layout -->
+    <div class="dashboard-layout">
+        <!-- Sidebar -->
+        <nav class="nav-sidebar" id="navSidebar">
+            <div class="nav-logo">
+                <div class="nav-logo-icon"><i class="fas fa-shield-halved"></i></div>
+                <div class="nav-logo-text">
+                    DelayShield AI
+                    <small>Dashboard</small>
+                </div>
+            </div>
+
+            <div class="nav-links">
+                <div class="nav-section-label">Main</div>
+                <div class="nav-link active" data-page="home" id="navHome">
+                    <i class="fas fa-house"></i> Home
+                </div>
+                <div class="nav-link" data-page="analyzer" id="navAnalyzer">
+                    <i class="fas fa-map-location-dot"></i> Route Analyzer
+                </div>
+
+                <div class="nav-section-label">Account</div>
+                <div class="nav-link" data-page="profile" id="navProfile">
+                    <i class="fas fa-user"></i> Profile
+                </div>
+                <div class="nav-link" id="navLogout">
+                    <i class="fas fa-right-from-bracket"></i> Logout
+                </div>
+            </div>
+
+            <div class="nav-user">
+                <div class="nav-avatar" id="navAvatar">--</div>
+                <div class="nav-user-info">
+                    <div class="nav-user-name" id="navUserName">User</div>
+                    <div class="nav-user-email" id="navUserEmail">user@email.com</div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Top Bar -->
+            <div class="dash-topbar">
+                <div style="display:flex;align-items:center;gap:12px;">
+                    <button class="hamburger" id="hamburgerBtn"><i class="fas fa-bars"></i></button>
+                    <span class="topbar-title" id="topbarTitle">Home</span>
+                </div>
+                <div class="topbar-right">
+                    <div class="topbar-status"><span class="dot"></span> Live</div>
+                    <div class="topbar-clock" id="dashClock"></div>
+                </div>
+            </div>
+
+            <!-- === HOME PAGE === -->
+            <div class="page-content" id="pageHome">
+                <div class="welcome-hero">
+                    <h2 id="welcomeMsg">Welcome back! 👋</h2>
+                    <p>Your smart mobility intelligence dashboard is ready.</p>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-card-icon purple"><i class="fas fa-route"></i></div>
+                        <div class="stat-card-value" id="statRoutes">0</div>
+                        <div class="stat-card-label">Routes Analyzed</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-card-icon green"><i class="fas fa-clock"></i></div>
+                        <div class="stat-card-value" id="statTimeSaved">0 min</div>
+                        <div class="stat-card-label">Time Saved</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-card-icon yellow"><i class="fas fa-bell"></i></div>
+                        <div class="stat-card-value" id="statAlerts">0</div>
+                        <div class="stat-card-label">Alerts Sent</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-card-icon red"><i class="fas fa-shield"></i></div>
+                        <div class="stat-card-value">Active</div>
+                        <div class="stat-card-label">AI Engine Status</div>
+                    </div>
+                </div>
+
+                <h3 style="font-size:0.9rem;font-weight:700;margin-bottom:14px;">Quick Actions</h3>
+                <div class="quick-actions">
+                    <div class="quick-action" id="qaAnalyze">
+                        <i class="fas fa-map-location-dot"></i>
+                        <div class="quick-action-text">
+                            <h4>Analyze Route</h4>
+                            <p>Click map to find the best route</p>
+                        </div>
+                    </div>
+                    <div class="quick-action" id="qaProfile">
+                        <i class="fas fa-user-pen"></i>
+                        <div class="quick-action-text">
+                            <h4>Edit Profile</h4>
+                            <p>Update your account details</p>
+                        </div>
+                    </div>
+                    <div class="quick-action" id="qaWhatsApp">
+                        <i class="fab fa-whatsapp" style="color:#25d366"></i>
+                        <div class="quick-action-text">
+                            <h4>WhatsApp Alert</h4>
+                            <p>Send route update to your phone</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- === ROUTE ANALYZER PAGE === -->
+            <div class="page-content hidden" id="pageAnalyzer">
+                <div class="map-page">
+                    <div class="map-hint-bar" id="analyzerHint">
+                        <i class="fas fa-hand-pointer"></i>
+                        <span>Click on the map to set your <strong>origin</strong>, then click again for <strong>destination</strong></span>
+                    </div>
+                    <div class="map-controls" id="mapControls">
+                        <div class="map-info-pill" id="originPill">
+                            <span class="dot" style="background:var(--green)"></span>
+                            <span id="originLabel">Origin: Click map</span>
+                        </div>
+                        <div class="map-info-pill" id="destPill">
+                            <span class="dot" style="background:var(--red)"></span>
+                            <span id="destLabel">Dest: Click map</span>
+                        </div>
+                        <button class="btn-map-action hidden" id="mapResetBtn">
+                            <i class="fas fa-rotate-left"></i> Reset
+                        </button>
+                    </div>
+                    <div class="map-container">
+                        <div id="routeMap"></div>
+                    </div>
+                    <div class="route-results hidden" id="routeResults">
+                        <!-- Filled by JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- === PROFILE PAGE === -->
+            <div class="page-content hidden" id="pageProfile">
+                <div class="profile-page">
+                    <div class="profile-card">
+                        <div class="profile-header">
+                            <div class="profile-avatar" id="profileAvatar">--</div>
+                            <div class="profile-meta">
+                                <h3 id="profileName">User</h3>
+                                <p id="profileJoined">Member since --</p>
+                            </div>
+                        </div>
+
+                        <form class="profile-form" id="profileForm">
+                            <div class="form-group">
+                                <label>Full Name</label>
+                                <input type="text" id="profileNameInput" placeholder="Your name">
+                            </div>
+                            <div class="form-group">
+                                <label>Email Address</label>
+                                <input type="email" id="profileEmailInput" disabled>
+                            </div>
+                            <div class="form-group">
+                                <label>WhatsApp Number</label>
+                                <input type="tel" id="profilePhoneInput" placeholder="+91 XXXXXXXXXX">
+                            </div>
+                            <button type="submit" class="btn-save">
+                                <i class="fas fa-check"></i> Save Changes
+                            </button>
+                            <div class="profile-toast" id="profileToast">
+                                <i class="fas fa-check-circle"></i>
+                                <span>Profile updated successfully!</span>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Logout Confirmation Modal -->
+    <div class="modal-overlay hidden" id="logoutModal">
+        <div class="modal-card">
+            <h3>🚪 Confirm Logout</h3>
+            <p>Are you sure you want to log out of DelayShield AI?</p>
+            <div class="modal-btns">
+                <button class="btn-cancel" id="cancelLogout">Cancel</button>
+                <button class="btn-danger" id="confirmLogout">
+                    <i class="fas fa-right-from-bracket"></i> Logout
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="auth.js"></script>
+    <script>
+        // ─── Auth Guard ───
+        if (!requireAuth()) { /* redirects to login */ }
+
+        const session = getSession();
+
+        // ─── Populate user info ───
+        document.getElementById('navAvatar').textContent = session.avatar;
+        document.getElementById('navUserName').textContent = session.name;
+        document.getElementById('navUserEmail').textContent = session.email;
+        document.getElementById('welcomeMsg').textContent = `Welcome back, ${session.name.split(' ')[0]}! 👋`;
+
+        // Simulated stats
+        const analyzed = parseInt(localStorage.getItem('ds_routes_analyzed') || '0');
+        document.getElementById('statRoutes').textContent = analyzed;
+        document.getElementById('statTimeSaved').textContent = (analyzed * 7) + ' min';
+        document.getElementById('statAlerts').textContent = Math.floor(analyzed * 1.5);
+
+        // ─── Clock ───
+        function updateDashClock() {
+            document.getElementById('dashClock').textContent =
+                new Date().toLocaleTimeString('en-US', { hour:'2-digit', minute:'2-digit', second:'2-digit' });
+        }
+        setInterval(updateDashClock, 1000);
+        updateDashClock();
+
+        // ─── Navigation ───
+        const pages = {
+            home: document.getElementById('pageHome'),
+            analyzer: document.getElementById('pageAnalyzer'),
+            profile: document.getElementById('pageProfile'),
+        };
+        const navLinks = document.querySelectorAll('.nav-link[data-page]');
+
+        function showPage(page) {
+            Object.values(pages).forEach(p => p.classList.add('hidden'));
+            pages[page].classList.remove('hidden');
+            navLinks.forEach(l => l.classList.remove('active'));
+            document.querySelector(`.nav-link[data-page="${page}"]`).classList.add('active');
+
+            const titles = { home: 'Home', analyzer: 'Route Analyzer', profile: 'Profile' };
+            document.getElementById('topbarTitle').textContent = titles[page] || 'Dashboard';
+
+            // Init map when analyzer tab opened
+            if (page === 'analyzer' && !mapInitialized) {
+                initRouteMap();
+            }
+
+            // Close sidebar on mobile
+            document.getElementById('navSidebar').classList.remove('open');
+        }
+
+        navLinks.forEach(link => {
+            link.addEventListener('click', () => showPage(link.dataset.page));
+        });
+
+        // Quick actions
+        document.getElementById('qaAnalyze').addEventListener('click', () => showPage('analyzer'));
+        document.getElementById('qaProfile').addEventListener('click', () => showPage('profile'));
+        document.getElementById('qaWhatsApp').addEventListener('click', () => {
+            const msg = encodeURIComponent(
+                `🛡️ *DelayShield AI Alert*\n\nHi ${session.name}! Your dashboard is active.\n\n🚀 Open the Route Analyzer to find the fastest route.\n\n– DelayShield AI Engine`
+            );
+            window.open(`https://api.whatsapp.com/send?phone=91${session.phone}&text=${msg}`, '_blank');
+        });
+
+        // Hamburger menu
+        document.getElementById('hamburgerBtn').addEventListener('click', () => {
+            document.getElementById('navSidebar').classList.toggle('open');
+        });
+
+        // ─── Logout ───
+        document.getElementById('navLogout').addEventListener('click', () => {
+            document.getElementById('logoutModal').classList.remove('hidden');
+        });
+        document.getElementById('cancelLogout').addEventListener('click', () => {
+            document.getElementById('logoutModal').classList.add('hidden');
+        });
+        document.getElementById('confirmLogout').addEventListener('click', () => {
+            logoutUser();
+            window.location.href = 'login.html';
+        });
+
+        // ─── Profile ───
+        document.getElementById('profileAvatar').textContent = session.avatar;
+        document.getElementById('profileName').textContent = session.name;
+        document.getElementById('profileNameInput').value = session.name;
+        document.getElementById('profileEmailInput').value = session.email;
+        document.getElementById('profilePhoneInput').value = session.phone || '';
+
+        const users = getUsers();
+        const currentUser = users.find(u => u.id === session.userId);
+        if (currentUser) {
+            const joined = new Date(currentUser.createdAt).toLocaleDateString('en-US', { year:'numeric', month:'long', day:'numeric' });
+            document.getElementById('profileJoined').textContent = 'Member since ' + joined;
+        }
+
+        document.getElementById('profileForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const name = document.getElementById('profileNameInput').value.trim();
+            const phone = document.getElementById('profilePhoneInput').value.trim();
+            if (name.length < 2) return;
+
+            const result = updateProfile(name, phone);
+            if (result.success) {
+                const s = getSession();
+                document.getElementById('navAvatar').textContent = s.avatar;
+                document.getElementById('navUserName').textContent = s.name;
+                document.getElementById('profileAvatar').textContent = s.avatar;
+                document.getElementById('profileName').textContent = s.name;
+                document.getElementById('welcomeMsg').textContent = `Welcome back, ${s.name.split(' ')[0]}! 👋`;
+
+                const toast = document.getElementById('profileToast');
+                toast.classList.add('show');
+                setTimeout(() => toast.classList.remove('show'), 3000);
+            }
+        });
+
+        // ─── Route Analyzer (Map) ───
+        let mapInitialized = false;
+        let routeMap, srcMarker, dstMarker, routeLayersArr = [], routeDataArr = [];
+        let mapClickState = 'source';
+
+        function initRouteMap() {
+            mapInitialized = true;
+            routeMap = L.map('routeMap', { center: [12.9716, 77.5946], zoom: 12 });
+            L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+                attribution: '&copy; CARTO &copy; OSM',
+                subdomains: 'abcd', maxZoom: 19
+            }).addTo(routeMap);
+
+            // Force map resize
+            setTimeout(() => routeMap.invalidateSize(), 200);
+
+            routeMap.on('click', onMapClick);
+        }
+
+        function onMapClick(e) {
+            const { lat, lng } = e.latlng;
+            if (mapClickState === 'source') {
+                if (srcMarker) routeMap.removeLayer(srcMarker);
+                const icon = L.divIcon({ className:'', html:'<div class="marker-pin source"><i class="fas fa-circle" style="font-size:10px"></i></div>', iconSize:[40,40], iconAnchor:[20,40] });
+                srcMarker = L.marker([lat,lng], { icon }).addTo(routeMap);
+                document.getElementById('originLabel').textContent = `Origin: ${lat.toFixed(4)}, ${lng.toFixed(4)}`;
+                mapClickState = 'dest';
+                document.getElementById('analyzerHint').querySelector('span').innerHTML = 'Now click to set your <strong>destination</strong>';
+                document.getElementById('mapResetBtn').classList.remove('hidden');
+                reverseGeo(lat, lng, 'originLabel', 'Origin');
+            } else if (mapClickState === 'dest') {
+                if (dstMarker) routeMap.removeLayer(dstMarker);
+                const icon = L.divIcon({ className:'', html:'<div class="marker-pin dest"><i class="fas fa-flag-checkered" style="font-size:12px"></i></div>', iconSize:[40,40], iconAnchor:[20,40] });
+                dstMarker = L.marker([lat,lng], { icon }).addTo(routeMap);
+                document.getElementById('destLabel').textContent = `Dest: ${lat.toFixed(4)}, ${lng.toFixed(4)}`;
+                mapClickState = 'done';
+                document.getElementById('analyzerHint').querySelector('span').innerHTML = '<i class="fas fa-brain"></i> <strong>Analyzing routes...</strong>';
+                reverseGeo(lat, lng, 'destLabel', 'Dest');
+
+                const srcLL = srcMarker.getLatLng();
+                routeMap.fitBounds(L.latLngBounds([[srcLL.lat,srcLL.lng],[lat,lng]]), { padding:[50,50] });
+                fetchMapRoutes(srcLL.lat, srcLL.lng, lat, lng);
+            }
+        }
+
+        async function reverseGeo(lat, lng, elId, prefix) {
+            try {
+                const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=16`);
+                const d = await r.json();
+                if (d.display_name) {
+                    document.getElementById(elId).textContent = prefix + ': ' + d.display_name.split(',').slice(0,2).join(', ');
+                }
+            } catch(e) {}
+        }
+
+        async function fetchMapRoutes(sLat, sLng, dLat, dLng) {
+            try {
+                const url = `https://router.project-osrm.org/route/v1/driving/${sLng},${sLat};${dLng},${dLat}?alternatives=true&geometries=geojson&overview=full`;
+                const res = await fetch(url);
+                const data = await res.json();
+                if (data.code === 'Ok' && data.routes) {
+                    processRoutes(data.routes, sLat, sLng, dLat, dLng);
+                } else {
+                    processSimulated(sLat, sLng, dLat, dLng);
+                }
+            } catch(e) {
+                processSimulated(sLat, sLng, dLat, dLng);
+            }
+        }
+
+        function processRoutes(osrmRoutes, sLat, sLng, dLat, dLng) {
+            clearMapRoutes();
+            routeDataArr = [];
+            const names = ['Route A','Route B','Route C'];
+            const congs = ['low','medium','high'];
+            const trends = ['decreasing','stable','increasing'];
+            const routes = osrmRoutes.slice(0,3);
+
+            while (routes.length < 3) {
+                const base = osrmRoutes[0];
+                const v = JSON.parse(JSON.stringify(base));
+                v.duration = base.duration * (1.1 + Math.random()*0.4);
+                v.distance = base.distance * (1 + Math.random()*0.15);
+                v.geometry = { type:'LineString', coordinates: base.geometry.coordinates.map(([ln,lt]) => [ln+(Math.random()-0.5)*0.004, lt+(Math.random()-0.5)*0.004]) };
+                routes.push(v);
+            }
+
+            routes.forEach((r,i) => {
+                const dur = Math.round(r.duration/60);
+                const dist = (r.distance/1000).toFixed(1);
+                const spd = Math.round(parseFloat(dist)/(dur/60));
+                const con = congs[Math.min(i,2)];
+                const trend = trends[Math.floor(Math.random()*3)];
+                let delay = con==='low'?Math.floor(Math.random()*5)+1:con==='medium'?Math.floor(Math.random()*8)+4:Math.floor(Math.random()*14)+8;
+                if(trend==='increasing') delay+=Math.floor(Math.random()*5)+2;
+                routeDataArr.push({ name:names[i], geometry:r.geometry, duration:dur, distance:dist, speed:Math.max(10,spd), congestion:con, delayTrend:trend, delay, eta:dur+delay });
+            });
+
+            scoreRoutes();
+            drawMapRoutes();
+            showRouteResults();
+
+            // Track stats
+            const prev = parseInt(localStorage.getItem('ds_routes_analyzed')||'0');
+            localStorage.setItem('ds_routes_analyzed', (prev+1).toString());
+
+            document.getElementById('analyzerHint').querySelector('span').innerHTML = '✅ <strong>Analysis complete!</strong> Click routes on map for details.';
+        }
+
+        function processSimulated(sLat, sLng, dLat, dLng) {
+            clearMapRoutes();
+            routeDataArr = [];
+            const names = ['Route A','Route B','Route C'];
+            const offsets = [-0.012,0,0.012];
+            const congs = ['low','medium','high'];
+            const trends = ['decreasing','stable','increasing'];
+
+            for(let i=0;i<3;i++){
+                const pts = [];
+                for(let t=0;t<=25;t++){
+                    const f=t/25;
+                    const lat=sLat+(dLat-sLat)*f;
+                    const lng=sLng+(dLng-sLng)*f;
+                    const pLat=-(dLng-sLng),pLng=(dLat-sLat);
+                    const l=Math.sqrt(pLat*pLat+pLng*pLng)||1;
+                    const c=Math.sin(f*Math.PI)*offsets[i];
+                    pts.push([lng+(pLng/l)*c+(Math.random()-0.5)*0.001, lat+(pLat/l)*c+(Math.random()-0.5)*0.001]);
+                }
+                const con=congs[Math.floor(Math.random()*3)];
+                const trend=trends[Math.floor(Math.random()*3)];
+                const spd=Math.floor(Math.random()*50)+20;
+                const dist=Math.floor(Math.random()*20)+8;
+                const dur=Math.round((dist/spd)*60);
+                let delay=con==='low'?Math.floor(Math.random()*4)+1:con==='medium'?Math.floor(Math.random()*7)+4:Math.floor(Math.random()*12)+8;
+                routeDataArr.push({name:names[i],geometry:{type:'LineString',coordinates:pts},duration:dur,distance:dist.toFixed(1),speed:spd,congestion:con,delayTrend:trend,delay,eta:dur+delay});
+            }
+            scoreRoutes();
+            drawMapRoutes();
+            showRouteResults();
+            document.getElementById('analyzerHint').querySelector('span').innerHTML='✅ <strong>Analysis complete!</strong> Click routes for details.';
+        }
+
+        function scoreRoutes() {
+            routeDataArr.forEach(r=>{
+                let s=0;
+                s+=Math.min(40,(r.speed/80)*40);
+                s+={low:30,medium:15,high:0}[r.congestion]||0;
+                s+={decreasing:20,stable:12,increasing:0}[r.delayTrend]||0;
+                s+=Math.max(0,10-(r.eta/10));
+                r.score=Math.round(Math.min(100,Math.max(0,s)));
+                const p=[];
+                if(r.congestion==='low')p.push('Clear traffic');else if(r.congestion==='medium')p.push('Moderate traffic');else p.push('Heavy congestion');
+                if(r.speed>=50)p.push('high speed');else if(r.speed>=30)p.push('moderate speed');else p.push('slow traffic');
+                if(r.delayTrend==='decreasing')p.push('delays easing');else if(r.delayTrend==='increasing')p.push('delays rising');else p.push('stable');
+                r.reason=p.join(' · ');
+            });
+            routeDataArr.sort((a,b)=>b.score-a.score);
+            routeDataArr[0].rank='best';
+            if(routeDataArr[1])routeDataArr[1].rank='moderate';
+            if(routeDataArr[2])routeDataArr[2].rank='worst';
+        }
+
+        function drawMapRoutes() {
+            const colors={best:'#22c55e',moderate:'#f59e0b',worst:'#ef4444'};
+            const weights={best:6,moderate:4,worst:4};
+            const dash={best:null,moderate:'10 6',worst:'6 8'};
+
+            [...routeDataArr].reverse().forEach(r=>{
+                const coords=r.geometry.coordinates.map(([ln,lt])=>[lt,ln]);
+                const pl=L.polyline(coords,{color:colors[r.rank],weight:weights[r.rank],opacity:r.rank==='best'?0.9:0.6,dashArray:dash[r.rank]}).addTo(routeMap);
+                pl.on('mouseover',function(){this.setStyle({weight:this.options.weight+3,opacity:1});this.bringToFront();});
+                pl.on('mouseout',function(){this.setStyle({weight:weights[r.rank],opacity:r.rank==='best'?0.9:0.6});});
+                const tag=r.rank==='best'?'BEST':'';
+                pl.bindPopup(`<div style="font-weight:700;font-size:0.95rem;margin-bottom:8px;display:flex;align-items:center;gap:6px;"><span style="width:8px;height:8px;border-radius:50%;background:${colors[r.rank]};display:inline-block;"></span>${r.name} ${tag?'⭐':''}</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px;">${['ETA: '+r.eta+'m','Delay: '+r.delay+'m','Speed: '+r.speed+'km/h','Dist: '+r.distance+'km'].map(s=>`<div style="padding:6px;background:rgba(255,255,255,0.03);border-radius:4px;font-size:0.75rem;text-align:center;">${s}</div>`).join('')}</div><div style="font-size:0.72rem;color:#94a3b8;padding:6px 8px;background:rgba(255,255,255,0.02);border-radius:4px;">💡 ${r.reason}</div>`,{maxWidth:260});
+                routeLayersArr.push(pl);
+
+                // Label
+                const mid=coords[Math.floor(coords.length/2)];
+                if(mid){
+                    const lbl=L.divIcon({className:'',html:`<div style="background:${colors[r.rank]};color:#fff;padding:3px 8px;border-radius:6px;font-size:0.65rem;font-weight:700;font-family:Inter,sans-serif;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,0.3);">${r.rank==='best'?'★ ':''}${r.name} · ${r.eta}min</div>`,iconSize:[0,0]});
+                    routeLayersArr.push(L.marker(mid,{icon:lbl,interactive:false}).addTo(routeMap));
+                }
+            });
+        }
+
+        function showRouteResults() {
+            const container = document.getElementById('routeResults');
+            container.classList.remove('hidden');
+            container.innerHTML = '';
+            routeDataArr.forEach(r => {
+                const card = document.createElement('div');
+                card.className = 'route-result-card ' + r.rank;
+                card.innerHTML = `
+                    <div class="rrc-name"><span class="dot"></span> ${r.name} ${r.rank==='best'?'⭐':''}</div>
+                    <div class="rrc-stats">
+                        <span><i class="fas fa-clock"></i> ${r.eta} min</span>
+                        <span><i class="fas fa-gauge"></i> ${r.speed} km/h</span>
+                        <span><i class="fas fa-hourglass"></i> +${r.delay} min</span>
+                    </div>
+                    <div class="rrc-reason">💡 ${r.reason}</div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function clearMapRoutes() {
+            routeLayersArr.forEach(l=>routeMap.removeLayer(l));
+            routeLayersArr=[];
+        }
+
+        // Reset
+        document.getElementById('mapResetBtn').addEventListener('click',()=>{
+            if(srcMarker){routeMap.removeLayer(srcMarker);srcMarker=null;}
+            if(dstMarker){routeMap.removeLayer(dstMarker);dstMarker=null;}
+            clearMapRoutes();
+            routeDataArr=[];
+            mapClickState='source';
+            document.getElementById('originLabel').textContent='Origin: Click map';
+            document.getElementById('destLabel').textContent='Dest: Click map';
+            document.getElementById('mapResetBtn').classList.add('hidden');
+            document.getElementById('routeResults').classList.add('hidden');
+            document.getElementById('analyzerHint').querySelector('span').innerHTML='Click on the map to set your <strong>origin</strong>, then click again for <strong>destination</strong>';
+            routeMap.setView([12.9716,77.5946],12);
+        });
+    </script>
+</body>
+</html>

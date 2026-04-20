@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="DelayShield AI – Click on the map to get AI-powered route recommendations with real-time delay predictions.">
+    <title>DelayShield AI – Smart Mobility Intelligence System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Live Alert Banner -->
+    <div id="liveAlertBanner" class="live-alert-banner hidden">
+        <div class="alert-content">
+            <div class="alert-pulse"></div>
+            <i class="fas fa-exclamation-triangle alert-icon"></i>
+            <span id="alertText"></span>
+        </div>
+        <button id="dismissAlert" class="alert-dismiss" aria-label="Dismiss alert">
+            <i class="fas fa-times"></i>
+        </button>
+    </div>
+
+    <!-- Top Header Bar -->
+    <header class="top-bar">
+        <div class="top-bar-left">
+            <div class="logo-icon">
+                <i class="fas fa-shield-halved"></i>
+            </div>
+            <div>
+                <h1>DelayShield <span class="ai-tag">AI</span></h1>
+                <p class="subtitle">Smart Mobility Intelligence</p>
+            </div>
+        </div>
+        <div class="top-bar-right">
+            <div class="status-pill">
+                <span class="status-dot"></span>
+                Live
+            </div>
+            <div class="topbar-user" id="userGreeting">Welcome</div>
+            <button class="topbar-icon" id="logoutBtn" aria-label="Logout">
+                <i class="fas fa-right-from-bracket"></i>
+            </button>
+            <div class="clock" id="liveClock"></div>
+        </div>
+    </header>
+
+    <!-- Main Layout -->
+    <div class="main-layout">
+
+        <!-- Left Sidebar Panel -->
+        <aside class="sidebar" id="sidebar">
+            <!-- Instructions -->
+            <div class="panel-card" id="instructionsPanel">
+                <div class="panel-header">
+                    <i class="fas fa-mouse-pointer"></i>
+                    <span>How to Use</span>
+                </div>
+                <div class="steps">
+                    <div class="step" id="step1">
+                        <div class="step-number active">1</div>
+                        <div class="step-text">
+                            <strong>Click on map</strong> to set <span class="text-green">Origin</span>
+                        </div>
+                    </div>
+                    <div class="step-connector"></div>
+                    <div class="step" id="step2">
+                        <div class="step-number">2</div>
+                        <div class="step-text">
+                            <strong>Click again</strong> to set <span class="text-red">Destination</span>
+                        </div>
+                    </div>
+                    <div class="step-connector"></div>
+                    <div class="step" id="step3">
+                        <div class="step-number">3</div>
+                        <div class="step-text">
+                            <strong>AI analyzes</strong> routes instantly
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Location Display -->
+            <div class="panel-card" id="locationPanel">
+                <div class="panel-header">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <span>Selected Points</span>
+                </div>
+                <div class="location-item">
+                    <div class="loc-dot source-color"></div>
+                    <div class="loc-info">
+                        <span class="loc-label">Origin</span>
+                        <span class="loc-value" id="originText">Click on map...</span>
+                    </div>
+                </div>
+                <div class="location-item">
+                    <div class="loc-dot dest-color"></div>
+                    <div class="loc-info">
+                        <span class="loc-label">Destination</span>
+                        <span class="loc-value" id="destText">Click on map...</span>
+                    </div>
+                </div>
+                <button class="btn-reset hidden" id="resetBtn">
+                    <i class="fas fa-rotate-left"></i> Reset Points
+                </button>
+            </div>
+
+            <!-- Profile Panel -->
+            <div class="panel-card profile-panel" id="profilePanel">
+                <div class="panel-header">
+                    <i class="fas fa-user-circle"></i>
+                    <span>Profile</span>
+                </div>
+                <div class="profile-preview">
+                    <div class="profile-avatar" id="sidebarAvatar">--</div>
+                    <div class="profile-details">
+                        <div class="profile-name" id="sidebarName">Your Name</div>
+                        <div class="profile-meta" id="sidebarEmail">email@example.com</div>
+                        <div class="profile-meta" id="sidebarPhone">+91 -</div>
+                    </div>
+                </div>
+                <button class="btn-secondary" id="editProfileBtn">
+                    <i class="fas fa-user-pen"></i> Edit Profile
+                </button>
+                <button class="btn-whatsapp" id="sidebarWhatsAppBtn">
+                    <i class="fab fa-whatsapp"></i> Share Summary
+                </button>
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="panel-card" id="historyPanel">
+                <div class="panel-header">
+                    <i class="fas fa-clock-rotate-left"></i>
+                    <span>Recent Activity</span>
+                </div>
+                <div class="history-list" id="historyList">
+                    <div class="history-empty">No previous route analyses yet. Analyze a route to save your history.</div>
+                </div>
+            </div>
+
+            <!-- AI Results Panel (hidden until analysis) -->
+            <div class="panel-card hidden" id="resultsPanel">
+                <div class="panel-header">
+                    <i class="fas fa-brain"></i>
+                    <span>AI Analysis</span>
+                    <span class="ai-score-badge" id="aiBadge">--</span>
+                </div>
+
+                <!-- Recommended Route Card -->
+                <div class="recommended-card" id="recommendedCard">
+                    <div class="rec-label"><i class="fas fa-award"></i> RECOMMENDED</div>
+                    <div class="rec-name" id="recName">Route A</div>
+                    <div class="rec-stats-row">
+                        <div class="rec-stat">
+                            <span class="rec-stat-val" id="recETA">--</span>
+                            <span class="rec-stat-lbl">ETA</span>
+                        </div>
+                        <div class="rec-stat">
+                            <span class="rec-stat-val" id="recDelay">--</span>
+                            <span class="rec-stat-lbl">Delay</span>
+                        </div>
+                        <div class="rec-stat">
+                            <span class="rec-stat-val" id="recSpeed">--</span>
+                            <span class="rec-stat-lbl">Speed</span>
+                        </div>
+                    </div>
+                    <div class="rec-reason" id="recReason">
+                        <i class="fas fa-lightbulb"></i>
+                        <span>--</span>
+                    </div>
+                </div>
+
+                <!-- All Routes List -->
+                <div class="routes-list" id="routesList">
+                    <!-- Injected by JS -->
+                </div>
+
+                <button class="btn-refresh" id="refreshBtn">
+                    <i class="fas fa-rotate"></i> Re-analyze Routes
+                </button>
+                <button class="btn-whatsapp btn-full" id="sendWhatsAppBtn">
+                    <i class="fab fa-whatsapp"></i> Share Best Route
+                </button>
+            </div>
+        </aside>
+
+        <!-- Map Container (takes most of the screen) -->
+        <div class="map-wrapper">
+            <div id="map"></div>
+            <!-- Map overlay hint -->
+            <div class="map-hint" id="mapHint">
+                <i class="fas fa-hand-pointer"></i>
+                Click anywhere on the map to set your <strong>origin point</strong>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay hidden" id="profileModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>Edit Profile</h3>
+                <button class="modal-close" id="closeProfileModal"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="form-group">
+                <label for="modalName">Full Name</label>
+                <input type="text" id="modalName" class="modal-input" placeholder="Your full name">
+            </div>
+            <div class="form-group">
+                <label for="modalPhone">WhatsApp Number</label>
+                <input type="tel" id="modalPhone" class="modal-input" placeholder="9876543210">
+            </div>
+            <div class="modal-actions">
+                <button class="btn-secondary" id="cancelProfileBtn">Cancel</button>
+                <button class="btn-refresh" id="saveProfileBtn">Save Profile</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="auth.js"></script>
+    <script>
+        if (!requireAuth()) {
+            // auth.js handles redirect when session is missing
+        } else {
+            const session = getSession();
+            const userGreeting = document.getElementById('userGreeting');
+            if (userGreeting) {
+                userGreeting.textContent = `Welcome, ${session.name.split(' ')[0]} 👋`;
+            }
+            const logoutBtn = document.getElementById('logoutBtn');
+            if (logoutBtn) {
+                logoutBtn.addEventListener('click', () => {
+                    logoutUser();
+                    window.location.href = 'login.html';
+                });
+            }
+        }
+    </script>
+    <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up – DelayShield AI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="auth.css">
+</head>
+<body>
+    <div class="auth-bg">
+        <div class="bg-glow g1"></div>
+        <div class="bg-glow g2"></div>
+    </div>
+
+    <div class="auth-container">
+        <!-- Left Branding Panel -->
+        <div class="auth-brand">
+            <div class="brand-content">
+                <div class="brand-logo">
+                    <i class="fas fa-shield-halved"></i>
+                </div>
+                <h1>DelayShield <span>AI</span></h1>
+                <p class="brand-tagline">Smart Mobility Intelligence System</p>
+                <div class="brand-features">
+                    <div class="brand-feature">
+                        <i class="fas fa-user-shield"></i>
+                        <span>Secure Account System</span>
+                    </div>
+                    <div class="brand-feature">
+                        <i class="fas fa-envelope"></i>
+                        <span>Email Confirmation</span>
+                    </div>
+                    <div class="brand-feature">
+                        <i class="fab fa-whatsapp"></i>
+                        <span>WhatsApp Notifications</span>
+                    </div>
+                    <div class="brand-feature">
+                        <i class="fas fa-dashboard"></i>
+                        <span>Personal Dashboard</span>
+                    </div>
+                </div>
+            </div>
+            <p class="brand-footer">© 2026 DelayShield AI. All rights reserved.</p>
+        </div>
+
+        <!-- Right Signup Form -->
+        <div class="auth-form-panel">
+            <div class="auth-form-wrapper">
+                <div class="auth-form-header">
+                    <h2>Create account</h2>
+                    <p>Join DelayShield AI to get started</p>
+                </div>
+
+                <!-- Toast Messages -->
+                <div class="toast hidden" id="toast">
+                    <i class="fas fa-check-circle"></i>
+                    <span id="toastText"></span>
+                </div>
+                <div class="toast toast-error hidden" id="toastError">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <span id="toastErrorText"></span>
+                </div>
+
+                <form id="signupForm" autocomplete="off">
+                    <div class="form-group">
+                        <label for="fullName">
+                            <i class="fas fa-user"></i> Full Name
+                        </label>
+                        <input type="text" id="fullName" placeholder="John Doe" required>
+                        <span class="field-error" id="nameError"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="signupEmail">
+                            <i class="fas fa-envelope"></i> Email Address
+                        </label>
+                        <input type="email" id="signupEmail" placeholder="you@example.com" required>
+                        <span class="field-error" id="emailError"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="phone">
+                            <i class="fab fa-whatsapp" style="color:#25d366"></i> WhatsApp Number
+                        </label>
+                        <div class="phone-wrapper">
+                            <span class="phone-prefix">+91</span>
+                            <input type="tel" id="phone" placeholder="9876543210" maxlength="10" required>
+                        </div>
+                        <span class="field-error" id="phoneError"></span>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="signupPassword">
+                                <i class="fas fa-lock"></i> Password
+                            </label>
+                            <input type="password" id="signupPassword" placeholder="Min 8 chars" required>
+                            <span class="field-error" id="passError"></span>
+                        </div>
+                        <div class="form-group">
+                            <label for="confirmPassword">
+                                <i class="fas fa-lock"></i> Confirm
+                            </label>
+                            <input type="password" id="confirmPassword" placeholder="Re-enter" required>
+                            <span class="field-error" id="confirmError"></span>
+                        </div>
+                    </div>
+
+                    <!-- Password Strength -->
+                    <div class="password-strength" id="passwordStrength">
+                        <div class="strength-bars">
+                            <div class="strength-bar" id="str1"></div>
+                            <div class="strength-bar" id="str2"></div>
+                            <div class="strength-bar" id="str3"></div>
+                            <div class="strength-bar" id="str4"></div>
+                        </div>
+                        <span class="strength-text" id="strengthText">Password strength</span>
+                    </div>
+
+                    <div class="form-options">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="agreeTerms" required>
+                            <span class="checkmark"></span>
+                            I agree to the Terms & Privacy Policy
+                        </label>
+                    </div>
+
+                    <button type="submit" class="btn-primary" id="signupBtn">
+                        <span class="btn-text">
+                            <i class="fas fa-user-plus"></i> Create Account
+                        </span>
+                        <span class="btn-loading hidden">
+                            <i class="fas fa-spinner fa-spin"></i> Creating account...
+                        </span>
+                    </button>
+                </form>
+
+                <div class="auth-divider">
+                    <span>or</span>
+                </div>
+
+                <a href="login.html" class="btn-secondary">
+                    <i class="fas fa-arrow-right-to-bracket"></i> Sign In Instead
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div class="modal-overlay hidden" id="successModal">
+        <div class="modal-card success-modal">
+            <div class="success-icon-ring">
+                <i class="fas fa-check"></i>
+            </div>
+            <h3>Account Created Successfully! 🎉</h3>
+            <p class="modal-text">Welcome to DelayShield AI. Your account has been set up.</p>
+            
+            <div class="notification-status">
+                <div class="notif-item" id="emailNotif">
+                    <i class="fas fa-spinner fa-spin"></i>
+                    <span>Sending confirmation email...</span>
+                </div>
+                <div class="notif-item" id="whatsappNotif">
+                    <i class="fas fa-spinner fa-spin"></i>
+                    <span>Sending WhatsApp message...</span>
+                </div>
+            </div>
+
+            <button class="btn-primary" id="goToDashboard" type="button">
+                <i class="fas fa-arrow-right"></i> Go to Dashboard
+            </button>
+        </div>
+    </div>
+
+    <script src="auth.js"></script>
+    <script>
+        // Check if already logged in
+        if (isLoggedIn()) {
+            window.location.href = 'index.html';
+        }
+
+        // Password strength indicator
+        document.getElementById('signupPassword').addEventListener('input', function() {
+            const val = this.value;
+            const strength = getPasswordStrength(val);
+            const bars = [
+                document.getElementById('str1'),
+                document.getElementById('str2'),
+                document.getElementById('str3'),
+                document.getElementById('str4')
+            ];
+            const strengthText = document.getElementById('strengthText');
+            const levels = ['', 'Weak', 'Fair', 'Good', 'Strong'];
+            const colors = ['', '#ef4444', '#f59e0b', '#3b82f6', '#22c55e'];
+
+            bars.forEach((bar, i) => {
+                if (i < strength) {
+                    bar.style.background = colors[strength];
+                    bar.style.opacity = '1';
+                } else {
+                    bar.style.background = 'rgba(255,255,255,0.1)';
+                    bar.style.opacity = '1';
+                }
+            });
+            strengthText.textContent = val.length > 0 ? levels[strength] : 'Password strength';
+            strengthText.style.color = colors[strength] || 'var(--text-muted)';
+        });
+
+        // Signup form handler
+        document.getElementById('signupForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            clearErrors();
+
+            const name = document.getElementById('fullName').value.trim();
+            const email = document.getElementById('signupEmail').value.trim();
+            const phone = document.getElementById('phone').value.trim();
+            const password = document.getElementById('signupPassword').value;
+            const confirmPass = document.getElementById('confirmPassword').value;
+            const agreeTerms = document.getElementById('agreeTerms').checked;
+
+            let valid = true;
+
+            if (!name || name.length < 2) {
+                showFieldError('nameError', 'Name must be at least 2 characters');
+                valid = false;
+            }
+            if (!email || !isValidEmail(email)) {
+                showFieldError('emailError', 'Please enter a valid email');
+                valid = false;
+            }
+            if (!phone || phone.length < 10) {
+                showFieldError('phoneError', 'Enter a valid 10-digit phone number');
+                valid = false;
+            }
+            if (!password || password.length < 8) {
+                showFieldError('passError', 'Min 8 characters required');
+                valid = false;
+            } else if (getPasswordStrength(password) < 2) {
+                showFieldError('passError', 'Include numbers and symbols');
+                valid = false;
+            }
+            if (password !== confirmPass) {
+                showFieldError('confirmError', 'Passwords do not match');
+                valid = false;
+            }
+            if (!agreeTerms) {
+                showToastError('Please agree to the Terms & Privacy Policy');
+                valid = false;
+            }
+
+            if (!valid) return;
+
+            // Show loading
+            const btn = document.getElementById('signupBtn');
+            btn.querySelector('.btn-text').classList.add('hidden');
+            btn.querySelector('.btn-loading').classList.remove('hidden');
+            btn.disabled = true;
+
+            setTimeout(() => {
+                const result = registerUser(name, email, phone, password);
+
+                btn.querySelector('.btn-text').classList.remove('hidden');
+                btn.querySelector('.btn-loading').classList.add('hidden');
+                btn.disabled = false;
+
+                if (result.success) {
+                    // Auto-login the user
+                    loginUser(email, password);
+
+                    // Show success modal
+                    document.getElementById('successModal').classList.remove('hidden');
+
+                    // Simulate email notification
+                    setTimeout(() => {
+                        const emailNotif = document.getElementById('emailNotif');
+                        emailNotif.innerHTML = `
+                            <i class="fas fa-check-circle" style="color:#22c55e"></i>
+                            <span>Confirmation email sent to <strong>${email}</strong></span>
+                        `;
+                    }, 1500);
+
+                    // Simulate WhatsApp notification + open real WhatsApp link
+                    setTimeout(() => {
+                        const whatsappNotif = document.getElementById('whatsappNotif');
+                        whatsappNotif.innerHTML = `
+                            <i class="fas fa-check-circle" style="color:#25d366"></i>
+                            <span>WhatsApp message sent to <strong>+91${phone}</strong></span>
+                        `;
+
+                        // Open WhatsApp with pre-filled message
+                        const waMessage = encodeURIComponent(
+                            `🛡️ *DelayShield AI*\n\n` +
+                            `Hello ${name}! 👋\n\n` +
+                            `Your DelayShield AI account has been created successfully. ✅\n\n` +
+                            `📧 Email: ${email}\n` +
+                            `📱 Phone: +91${phone}\n\n` +
+                            `🚀 Start analyzing traffic routes with AI-powered predictions.\n\n` +
+                            `Login at: DelayShield AI Dashboard\n\n` +
+                            `– Team DelayShield AI`
+                        );
+                        const waUrl = `https://api.whatsapp.com/send?phone=91${phone}&text=${waMessage}`;
+                        window.open(waUrl, '_blank');
+                    }, 2500);
+                } else {
+                    showToastError(result.message);
+                }
+            }, 1200);
+        });
+
+        // Go to dashboard from success modal
+        document.getElementById('goToDashboard').addEventListener('click', () => {
+            window.location.href = 'index.html';
+        });
+    </script>
+</body>
+</html>
